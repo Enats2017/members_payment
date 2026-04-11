@@ -408,6 +408,16 @@ session_start();
 </head>
 
 <body>
+    <form id="paymentForm" method="POST" action="easebuzz.php?api_name=initiate_payment">
+        <input type="hidden" name="txnid" id="txnid">
+        <input type="hidden" name="amount" id="amount">
+        <input type="hidden" name="firstname" value="Deepak">
+        <input type="hidden" name="email" value="test@test.com">
+        <input type="hidden" name="phone" value="9999999999">
+        <input type="hidden" name="productinfo" id="productinfo">
+        <input type="hidden" name="surl" value="http://localhost:3000/response.php">
+        <input type="hidden" name="furl" value="http://localhost:3000/response.php">
+    </form>
 
     <header>
         <div class="logo">
@@ -418,7 +428,7 @@ session_start();
         </div>
         <div class="header-center">
             <div class="welcome-label">Welcome back</div>
-            <div class="welcome-name">John Doe</div>
+            <div class="welcome-name">Jonh Doe</div>
         </div>
         <div class="user-id">
             <div class="id-dot"></div>
@@ -543,19 +553,37 @@ session_start();
             }
         }
 
+        // function handlePay(id) {
+        //     const card = document.querySelector(`.sub-card[data-id="${id}"]`);
+        //     const year = card.querySelector('.card-year').textContent;
+        //     const amt = card.querySelector('.card-amount').textContent.replace('₹', '').trim();
+        //     alert('Redirecting to payment for ' + year + ' — ₹' + amt);
+        //     // Replace alert() with your actual payment gateway redirect
+        // }
+
         function handlePay(id) {
             const card = document.querySelector(`.sub-card[data-id="${id}"]`);
             const year = card.querySelector('.card-year').textContent;
-            const amt = card.querySelector('.card-amount').textContent.replace('₹', '').trim();
-            alert('Redirecting to payment for ' + year + ' — ₹' + amt);
-            // Replace alert() with your actual payment gateway redirect
+            const amt = card.getAttribute("data-amount");
+            document.getElementById('txnid').value = "TXN" + Math.floor(Math.random() * 100000);
+            document.getElementById('amount').value = parseFloat(amt).toFixed(2);
+            document.getElementById('productinfo').value = "Membership";
+            document.getElementById('paymentForm').submit();
         }
+
+        // function handlePayAll() {
+        //     const ids = Object.keys(cart);
+        //     const total = ids.reduce((sum, k) => sum + cart[k], 0);
+        //     document.getElementById('paymentForm').submit();
+        // }
 
         function handlePayAll() {
             const ids = Object.keys(cart);
             const total = ids.reduce((sum, k) => sum + cart[k], 0);
-            alert('Paying ₹' + total.toLocaleString('en-IN') + ' for ' + ids.length + ' subscription(s)');
-            // Replace alert() with your actual payment gateway redirect
+            document.getElementById('txnid').value = "TXN" + Math.floor(Math.random() * 100000);
+            document.getElementById('amount').value = parseFloat(total).toFixed(2);
+            document.getElementById('productinfo').value = "Multiple Subscriptions";
+            document.getElementById('paymentForm').submit();
         }
     </script>
 
