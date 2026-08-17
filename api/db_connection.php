@@ -1,8 +1,9 @@
 <?php
 
 $username  = "root";
-$password  = "";
-$server_name = "localhost";
+$password  = "rwitc";
+$server_name = "192.168.0.75";
+// $db_name  = "db_cms_payment";
 $db_name  = "db_cms";
 
 $conn = mysqli_connect($server_name, $username, $password, $db_name);

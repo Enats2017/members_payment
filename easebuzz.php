@@ -74,8 +74,41 @@ if (!empty($_POST) && (sizeof($_POST) > 0)) {
 
         $_POST['txnid'] = $txnid;
 
-        //save payment
-        $stmt = $conn->prepare("INSERT INTO payments txnid, amount, name, email, phone, productinfo, status");
+        // SAVE CONSENT DATA
+        $consent1 = isset($_POST['consent1']) ? intval($_POST['consent1']) : 0;
+        $consent2 = isset($_POST['consent2']) ? intval($_POST['consent2']) : 0;
+
+        $invoice_ids = mysqli_real_escape_string($conn, $_POST['udf1']);
+        $membership_id = mysqli_real_escape_string($conn, $_POST['udf2']);
+        $amount = mysqli_real_escape_string($conn, $_POST['amount']);
+
+        $consent_sql = "INSERT INTO payment_consent 
+                    (txnid, membership_id, invoice_ids, amount, consent1, consent2) 
+                    VALUES 
+                    ('$txnid', '$membership_id', '$invoice_ids', '$amount', '$consent1', '$consent2')";
+
+        mysqli_query($conn, $consent_sql);
+
+        
+        // Sanitize data for Easebuzz (remove special characters that often cause rejection)
+        $_POST['firstname'] = preg_replace('/[^a-zA-Z ]/', '', $_POST['firstname']);
+        $_POST['phone'] = preg_replace('/[^0-9]/', '', $_POST['phone']);
+        // Ensure phone is exactly 10 digits
+        if(strlen($_POST['phone']) > 10) $_POST['phone'] = substr($_POST['phone'], -10);
+        $_POST['productinfo'] = preg_replace('/[^a-zA-Z0-9 ]/', '', $_POST['productinfo']);
+
+        // save payment initialization
+        $status_init = "pending";
+        $p_txnid = mysqli_real_escape_string($conn, $_POST['txnid']);
+        $p_amount = mysqli_real_escape_string($conn, $_POST['amount']);
+        $p_name = mysqli_real_escape_string($conn, $_POST['firstname']);
+        $p_email = mysqli_real_escape_string($conn, $_POST['email']);
+        $p_phone = mysqli_real_escape_string($conn, $_POST['phone']);
+        $p_info = mysqli_real_escape_string($conn, $_POST['productinfo']);
+        
+        $sql_pay = "INSERT INTO payments (txnid, amount, name, email, phone, productinfo, status) 
+                    VALUES ('$p_txnid', '$p_amount', '$p_name', '$p_email', '$p_phone', '$p_info', '$status_init')";
+        mysqli_query($conn, $sql_pay);
 
         $result = $easebuzzObj->initiatePaymentAPI($_POST);
 
